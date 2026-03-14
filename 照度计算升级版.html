@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>照度计算器 · 流明法</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background: #eef2f5;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            margin: 0;
+        }
+        .card {
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            border-radius: 32px;
+            box-shadow: 0 20px 40px -12px rgba(0,20,40,0.25), 0 8px 16px -6px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 560px;
+            padding: 28px 24px;
+            border: 1px solid rgba(255,255,255,0.5);
+            transition: all 0.2s;
+        }
+        h1 {
+            font-size: 1.9rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            background: linear-gradient(145deg, #1A3440, #2B4A5C);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 6px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        h1::before {
+            content: "💡";
+            color: #FFD700;
+            font-size: 1.5rem;
+            -webkit-text-fill-color: #FFD700;
+        }
+        h1 span {
+            font-size: 1rem;
+            background: #e7edf2;
+            padding: 4px 12px;
+            border-radius: 40px;
+            color: #1f4a6e;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            -webkit-text-fill-color: #1f4a6e;
+            background: #dae6ed;
+        }
+        .sub {
+            color: #4f6f82;
+            font-size: 0.95rem;
+            margin-bottom: 28px;
+            border-left: 4px solid #7fa5b8;
+            padding-left: 16px;
+            background: #f0f6fa;
+            border-radius: 0 20px 20px 0;
+            line-height: 1.4;
+            font-weight: 400;
+        }
+        .section {
+            background: #ffffffd9;
+            border-radius: 24px;
+            padding: 20px 18px;
+            margin-bottom: 22px;
+            box-shadow: inset 0 1px 3px #ffffff, 0 6px 12px -10px #2b4a5c33;
+            border: 1px solid #ffffff;
+        }
+        .section-title {
+            font-weight: 600;
+            font-size: 1.2rem;
+            color: #173f52;
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1.5px dashed #bbd3df;
+            padding-bottom: 8px;
+        }
+        .section-title i {
+            font-style: normal;
+            background: #173f52;
+            color: white;
+            width: 26px;
+            height: 26px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 30px;
+            font-size: 0.9rem;
+        }
+        .input-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        .input-row {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 12px;
+        }
+        .input-row label {
+            flex: 0 1 140px;
+            font-weight: 500;
+            color: #1c4b62;
+            font-size: 0.98rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            line-height: 1.2;
+            white-space: nowrap;
+        }
+        .input-row label .unit-hint {
+            color: #7a98aa;
+            font-weight: 400;
+            font-size: 0.8rem;
+            margin-left: 4px;
+        }
+        .input-row input {
+            flex: 1 1 200px;
+            padding: 14px 18px;
+            border: 1.5px solid #cfdfe9;
+            border-radius: 40px;
+            font-size: 1rem;
+            background: white;
+            transition: 0.2s;
+            font-weight: 500;
+            color: #0d2f40;
+            box-shadow: 0 2px 6px #d7e2ea inset;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+        .input-row input:focus {
+            border-color: #2a7f9c;
+            outline: none;
+            background-color: #f6fbfe;
+            box-shadow: 0 0 0 4px #b5d9e9;
+        }
+        .input-row input[type="number"] {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
+        .input-row input[type="number"]::-webkit-outer-spin-button,
+        .input-row input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            appearance: none;
+            margin: 0;
+        }
+        .result-block {
+            background: #e6f0f5;
+            border-radius: 24px;
+            padding: 20px;
+            margin: 24px 0 20px;
+            border-left: 8px solid #32758f;
+        }
+        .avg-result {
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            row-gap: 12px;
+        }
+        .input-row input[type="number"]::-webkit-outer-spin-button,
+        .input-row input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            appearance: none;
+            margin: 0;
+        }
+        .avg-label {
+            font-size: 1.2rem;
+            font-weight: 500;
+            color: #124257;
+        }
+        .avg-value {
+            font-size: 2.8rem;
+            font-weight: 700;
+            color: #05455c;
+            line-height: 1.1;
+            letter-spacing: -0.02em;
+        }
+        .avg-unit {
+            font-size: 1.1rem;
+            font-weight: 400;
+            color: #547588;
+            margin-left: 6px;
+        }
+        .detail-text {
+            font-size: 0.93rem;
+            color: #2f5b70;
+            background: #d3e5ef;
+            padding: 12px 18px;
+            border-radius: 40px;
+            margin-top: 14px;
+            word-break: break-word;
+            font-family: 'SF Mono', 'Fira Code', monospace;
+            border: 1px dashed #94b6c7;
+        }
+        .target-area {
+            background: #eef5f9;
+            border-radius: 24px;
+            padding: 18px;
+            margin-top: 18px;
+        }
+        .target-row {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px 16px;
+        }
+        .target-row label {
+            font-weight: 600;
+            color: #144f67;
+            min-width: 100px;
+        }
+        .target-row input {
+            flex: 1 1 180px;
+            padding: 12px 18px;
+            border-radius: 40px;
+            border: 1.5px solid #c1d6e3;
+            background: white;
+            font-size: 1rem;
+        }
+        .target-row .rec-badge {
+            background: #144f67;
+            color: white;
+            border-radius: 40px;
+            padding: 10px 24px;
+            font-weight: 600;
+            font-size: 1.3rem;
+            min-width: 100px;
+            text-align: center;
+            box-shadow: 0 6px 12px #aecfdf;
+        }
+        .footnote {
+            margin-top: 22px;
+            font-size: 0.85rem;
+            color: #567a8d;
+            text-align: center;
+            background: #ffffffb3;
+            padding: 10px 12px;
+            border-radius: 60px;
+            backdrop-filter: blur(4px);
+        }
+        .footnote a {
+            color: #1a637e;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .hr-light {
+            height: 1px;
+            background: linear-gradient(90deg, #c3dae7, transparent);
+            margin: 18px 0 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>照度计算 <span>流明法</span></h1>
+        <div class="sub">平均照度 E = (Φ × N × Cu × MF) / A  ·  支持反向数量估算</div>
+
+        <!-- 参数区域 -->
+        <div class="section">
+            <div class="section-title"><i>①</i> 光源参数</div>
+            <div class="input-grid">
+                <div class="input-row">
+                    <label>💎 单灯光通量 <span class="unit-hint">(lm)</span></label>
+                    <input type="number" id="flux" value="2000" step="10" min="1" placeholder="2000">
+                </div>
+                <div class="input-row">
+                    <label>🔢 灯具数量 <span class="unit-hint">(盏)</span></label>
+                    <input type="number" id="numLights" value="2" step="1" min="1" placeholder="2">
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <div class="section-title"><i>②</i> 空间 / 系数</div>
+            <div class="input-grid">
+                <div class="input-row">
+                    <label>📐 面积 <span class="unit-hint">(m²)</span></label>
+                    <input type="number" id="area" value="20.0" step="0.1" min="0.1" placeholder="20.0">
+                </div>
+                <div class="input-row">
+                    <label>⚙️ 利用系数 Cu</label>
+                    <input type="number" id="cu" value="0.60" step="0.01" min="0.1" max="1" placeholder="0.4~0.8">
+                </div>
+                <div class="input-row">
+                    <label>🧹 维护系数 MF</label>
+                    <input type="number" id="mf" value="0.80" step="0.01" min="0.1" max="1" placeholder="0.7~0.8">
+                </div>
+            </div>
+        </div>
+
+        <!-- 正向计算结果 -->
+        <div class="result-block">
+            <div class="avg-result">
+                <span class="avg-label">平均照度</span>
+                <span class="avg-value" id="avgResult">96.00 <span class="avg-unit">lx</span></span>
+            </div>
+            <div class="detail-text" id="calcDetails">计算式：2000 lm × 2 × 0.60 × 0.80 ÷ 20.0 m² = 96.00 lx</div>
+        </div>
+
+        <!-- 反向：根据目标照度估算数量 -->
+        <div class="target-area">
+            <div style="font-weight:600; color:#0c4056; margin-bottom:12px;">🎯 根据期望照度估算灯具数量</div>
+            <div class="target-row">
+                <label>期望照度 (lx)</label>
+                <input type="number" id="target" value="300" step="5" min="0" placeholder="300">
+                <div class="rec-badge" id="recNumResult">7 盏</div>
+            </div>
+            <div class="detail-text" id="recDetails" style="margin-top:16px; background:#cde0ea;">基于 300 lx，需 7 盏 (300 × 20.0 ÷ (2000 × 0.60 × 0.80) = 6.25 → 向上取整)</div>
+        </div>
+
+        <!-- 常用参考提示 (装饰) -->
+        <div class="hr-light"></div>
+        <div class="footnote">
+            ⚡ 典型照度参考：办公室 300~500 lx · 教室 300 lx · 走廊 100 lx · 商场 500 lx<br>
+            系数范围：利用系数 0.4~0.8 · 维护系数 0.6~0.9
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // 获取所有输入控件
+            const fluxInput = document.getElementById('flux');
+            const numInput = document.getElementById('numLights');
+            const areaInput = document.getElementById('area');
+            const cuInput = document.getElementById('cu');
+            const mfInput = document.getElementById('mf');
+            const targetInput = document.getElementById('target');
+
+            // 显示结果元素
+            const avgSpan = document.getElementById('avgResult');
+            const calcDetailsDiv = document.getElementById('calcDetails');
+            const recNumSpan = document.getElementById('recNumResult');
+            const recDetailsDiv = document.getElementById('recDetails');
+
+            // 统一更新函数
+            function updateAll() {
+                // 读取原始值 (字符串)
+                const fluxStr = fluxInput.value;
+                const numStr = numInput.value;
+                const areaStr = areaInput.value;
+                const cuStr = cuInput.value;
+                const mfStr = mfInput.value;
+                const targetStr = targetInput.value;
+
+                // 转换为数字并验证
+                const flux = parseFloat(fluxStr);
+                const num = parseInt(numStr, 10);          // 数量必须整数
+                const area = parseFloat(areaStr);
+                const cu = parseFloat(cuStr);
+                const mf = parseFloat(mfStr);
+                const target = parseFloat(targetStr);
+
+                // 有效性标志 (正数且非NaN, 数量同时校验整数)
+                const validFlux = !isNaN(flux) && flux > 0;
+                const validNum = !isNaN(num) && num > 0 && Number.isInteger(num) && numStr.trim() !== '';
+                const validArea = !isNaN(area) && area > 0;
+                const validCu = !isNaN(cu) && cu > 0;
+                const validMf = !isNaN(mf) && mf > 0;
+                const validTarget = !isNaN(target) && target > 0;   // 目标照度必须大于0才有意义 (0时数量为0但很少用，因此视为无效输入)
+
+                // 所有正向参数有效
+                const allValid = validFlux && validNum && validArea && validCu && validMf;
+
+                // --- 正向照度计算 ---
+                if (allValid) {
+                    const avgLux = (flux * num * cu * mf) / area;
+                    avgSpan.innerHTML = avgLux.toFixed(2) + ' <span class="avg-unit">lx</span>';
+
+                    // 构建计算式 (保留合适小数)
+                    const fluxDisp = flux.toFixed(0);
+                    const numDisp = num;   // 整数
+                    const cuDisp = cu.toFixed(2);
+                    const mfDisp = mf.toFixed(2);
+                    const areaDisp = area.toFixed(1);
+                    const avgDisp = avgLux.toFixed(2);
+                    calcDetailsDiv.innerText = `计算式：${fluxDisp} lm × ${numDisp} × ${cuDisp} × ${mfDisp} ÷ ${areaDisp} m² = ${avgDisp} lx`;
+                } else {
+                    avgSpan.innerHTML = '-- <span class="avg-unit">lx</span>';
+                    let invalidReason = '请输入有效的正数';
+                    if (!validFlux) invalidReason = '光通量须 > 0';
+                    else if (!validNum) invalidReason = '灯具数量须为正整数';
+                    else if (!validArea) invalidReason = '面积须 > 0';
+                    else if (!validCu) invalidReason = '利用系数须 > 0';
+                    else if (!validMf) invalidReason = '维护系数须 > 0';
+                    calcDetailsDiv.innerText = `❌ 参数无效：${invalidReason}`;
+                }
+
+                // --- 反向：根据目标照度估算灯具数量 ---
+                if (allValid && validTarget) {
+                    const denominator = flux * cu * mf;
+                    // 分母肯定 >0 (因为前面已验证正数)
+                    const requiredRaw = (target * area) / denominator;
+                    const requiredLamps = Math.ceil(requiredRaw);
+                    recNumSpan.innerText = requiredLamps + ' 盏';
+
+                    // 详细算式
+                    const targetDisp = target.toFixed(0);
+                    const areaDisp = area.toFixed(1);
+                    const fluxDisp = flux.toFixed(0);
+                    const cuDisp = cu.toFixed(2);
+                    const mfDisp = mf.toFixed(2);
+                    const rawDisp = requiredRaw.toFixed(2);
+                    recDetailsDiv.innerText = `基于 ${targetDisp} lx，需 ${requiredLamps} 盏 (${targetDisp} × ${areaDisp} ÷ (${fluxDisp} × ${cuDisp} × ${mfDisp}) = ${rawDisp} → 向上取整)`;
+                } 
+                else if (allValid && !validTarget) {
+                    recNumSpan.innerText = '--';
+                    recDetailsDiv.innerText = '请输入期望照度 ( > 0 )';
+                } 
+                else {
+                    recNumSpan.innerText = '--';
+                    recDetailsDiv.innerText = '参数无效，无法估算数量';
+                }
+            }
+
+            // 为所有输入添加监听 (input 事件实时更新)
+            const inputs = [fluxInput, numInput, areaInput, cuInput, mfInput, targetInput];
+            inputs.forEach(input => {
+                input.addEventListener('input', updateAll);
+                input.addEventListener('change', updateAll); // 额外保险
+            });
+
+            // 页面加载完成后立即更新一次，确保显示与默认值一致
+            window.addEventListener('DOMContentLoaded', updateAll);
+
+            // 附加处理：如果用户试图输入非法字符，浏览器number控件会处理，但保留手动防呆
+            // 对于一些极端情况（如空字符串）已经在update里通过NaN处理
+        })();
+    </script>
+</body>
+</html>
